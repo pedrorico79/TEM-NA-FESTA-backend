@@ -19,6 +19,15 @@ public class ContarPorStatusUseCase {
     public Map<String, Long> executar() {
         Map<String, Long> resumo = new LinkedHashMap<>();
 
+        //temporario
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+        //
+
         for (StatusProducaoEnum status : StatusProducaoEnum.values()) {
             resumo.put(status.name(), pedidoRepository.contarPorStatus(status));
         }

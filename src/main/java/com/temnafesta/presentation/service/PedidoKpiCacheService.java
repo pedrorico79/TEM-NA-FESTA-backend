@@ -24,11 +24,30 @@ public class PedidoKpiCacheService {
     @Cacheable(cacheNames = "pedidos-atrasados-kpi",
             key = "T(com.temnafesta.domain.time.RelogioNegocio).hoje().toString()")
     public PaginaPedidosKpiCache atrasados() {
+
+        // temporario
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+        //
+
         return consultar(null, false, true);
     }
 
     @Cacheable(cacheNames = "pedidos-entregues-pendentes-kpi", key = "'geral'")
     public PaginaPedidosKpiCache entreguesComPagamentoPendente() {
+
+        // temporario
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+        //
+
         return consultar(List.of(StatusProducaoEnum.ENTREGUE), true, false);
     }
 

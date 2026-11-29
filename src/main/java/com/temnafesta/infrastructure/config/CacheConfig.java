@@ -8,6 +8,8 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 
@@ -19,9 +21,10 @@ public class CacheConfig {
 
     @Bean
     @SuppressWarnings("deprecation")
-    public RedisCacheConfiguration redisCacheConfiguration(
+    public RedisCacheManager cacheManager(
+            RedisConnectionFactory connectionFactory,
             ObjectMapper objectMapper,
-            @Value("${app.cache.ttl-seconds:300}") long ttlSeconds,
+            @Value("${app.cache.ttl-seconds:30}") long ttlSeconds,
             @Value("${app.cache.namespace:tnf:local}") String namespace
     ) {
 
@@ -52,7 +55,7 @@ public class CacheConfig {
                 .defaultTyping(false)
                 .build();
 
-        return RedisCacheConfiguration.defaultCacheConfig()
+        RedisCacheConfiguration configuracao = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(Duration.ofSeconds(ttlSeconds))
                 .disableCachingNullValues()
                 .computePrefixWith(cache -> namespace.trim() + ":" + cache + "::")
@@ -61,5 +64,10 @@ public class CacheConfig {
                                 .SerializationPair
                                 .fromSerializer(serializador)
                 );
+
+        return RedisCacheManager.builder(connectionFactory)
+                .cacheDefaults(configuracao)
+                .transactionAware() // garante que a ação seja concluida apenas se a transação no banco for confirmada
+                .build();
     }
 }

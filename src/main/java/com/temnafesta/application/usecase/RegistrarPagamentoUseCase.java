@@ -10,6 +10,7 @@ import com.temnafesta.domain.ports.out.repository.PedidoRepositoryPort;
 import com.temnafesta.domain.vo.StatusPagamentoEnum;
 import com.temnafesta.domain.vo.StatusProducaoEnum;
 import com.temnafesta.domain.vo.TipoPagamentoEnum;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -42,6 +43,7 @@ public class RegistrarPagamentoUseCase {
                 ? relogioNegocio : com.temnafesta.domain.time.RelogioNegocio.sistema();
     }
 
+    @CacheEvict(cacheNames = {"pedidos-resumo", "pedidos-atrasados-kpi", "pedidos-entregues-pendentes-kpi"}, allEntries = true)
     @Transactional
     public Pedido executar(Long pedidoId, BigDecimal valor, TipoPagamentoEnum tipo,
                            Long metodoPagamentoId, Long usuarioId, StatusPagamentoEnum status,

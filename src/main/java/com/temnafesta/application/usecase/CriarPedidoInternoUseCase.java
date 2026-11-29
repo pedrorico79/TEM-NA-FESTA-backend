@@ -14,6 +14,7 @@ import com.temnafesta.domain.ports.out.repository.ProdutoRepositoryPort;
 import com.temnafesta.domain.vo.StatusProducaoEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -61,6 +62,7 @@ public class CriarPedidoInternoUseCase {
                 : com.temnafesta.domain.time.RelogioNegocio.sistema();
     }
 
+    @CacheEvict(cacheNames = {"pedidos-resumo", "pedidos-atrasados-kpi", "pedidos-entregues-pendentes-kpi"}, allEntries = true)
     @Transactional
     public Pedido executar(CriarPedidoCommand command) {
 
