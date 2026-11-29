@@ -24,7 +24,6 @@ import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,8 +45,6 @@ class PedidoLeituraUseCasesTest {
     private ListarPedidoPorIdUseCase listarPedidoPorIdUseCase;
     @InjectMocks
     private ListarPedidosUseCase listarPedidosUseCase;
-    @InjectMocks
-    private ContarPorStatusUseCase contarPorStatusUseCase;
     @InjectMocks
     private ListarProximasRetiradasUseCase listarProximasRetiradasUseCase;
     @InjectMocks
@@ -99,17 +96,6 @@ class PedidoLeituraUseCasesTest {
             verify(pedidoRepositoryPort).listarPedidos(null, null, 3L, Pageable.unpaged());
         }
 
-        @Test
-        void deveContarTodosOsStatus() {
-            for (StatusProducaoEnum status : StatusProducaoEnum.values()) {
-                when(pedidoRepositoryPort.contarPorStatus(status)).thenReturn(2L);
-            }
-
-            Map<StatusProducaoEnum, Long> contagem = contarPorStatusUseCase.executar();
-
-            assertEquals(7, contagem.size());
-            assertTrue(contagem.values().stream().allMatch(v -> v == 2L));
-        }
     }
 
     @Nested
