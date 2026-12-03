@@ -145,6 +145,8 @@ public class PedidoController {
             @RequestParam(defaultValue = "false") boolean pagamentoPendente,
             @RequestParam(defaultValue = "false") boolean ativos,
             @RequestParam(defaultValue = "false") boolean atrasados,
+            @RequestParam(required = false) String ordem,
+            @RequestParam(defaultValue = "true") boolean crescente,
             Pageable pageable) {
 
         boolean consultaKpi = (busca == null || busca.isBlank()) && evento == null && !ativos
@@ -167,6 +169,8 @@ public class PedidoController {
                 pagamentoPendente,
                 ativos,
                 atrasados,
+                ordem,
+                crescente,
                 pageable
         );
 

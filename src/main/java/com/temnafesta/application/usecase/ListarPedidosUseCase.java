@@ -81,8 +81,26 @@ public class ListarPedidosUseCase {
             boolean ativos,
             boolean atrasados,
             Pageable pageable) {
+        return executarComFiltros(busca, status, eventoId, pagamentoPendente, ativos, atrasados, null, true, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Pedido> executarComFiltros(
+            String busca,
+            List<StatusProducaoEnum> status,
+            Long eventoId,
+            boolean pagamentoPendente,
+            boolean ativos,
+            boolean atrasados,
+            String ordem,
+            boolean crescente,
+            Pageable pageable) {
 
         String buscaNormalizada = normalizarBusca(busca);
+        String ordemValida = ordem == null ? null : switch (ordem.trim().toUpperCase()) {
+            case "PEDIDO", "CLIENTE", "EVENTO" -> ordem.trim().toUpperCase();
+            default -> null; // prioridade de entrega
+        };
         List<StatusProducaoEnum> statusNormalizados = status == null || status.isEmpty()
                 ? null
                 : status.stream().distinct().toList();
@@ -96,6 +114,8 @@ public class ListarPedidosUseCase {
                 ativos,
                 atrasados,
                 dataReferenciaAtraso,
+                ordemValida,
+                crescente,
                 pageable
         );
     }
