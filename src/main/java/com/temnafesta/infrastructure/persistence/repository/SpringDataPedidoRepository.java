@@ -66,7 +66,11 @@ public interface SpringDataPedidoRepository
           p.status_producao IN ('AGUARDANDO_SINAL', 'CONFIRMADO', 'EM_PRODUCAO', 'PRONTO_PARA_ENTREGA')
           AND DATE(p.data_entrega) < :dataReferenciaAtraso
       ))
-    ORDER BY p.data_entrega ASC
+    ORDER BY
+        CASE WHEN p.status_producao IN ('ENTREGUE', 'CANCELADO') THEN 1 ELSE 0 END,
+        CASE WHEN p.status_producao IN ('ENTREGUE', 'CANCELADO') THEN NULL ELSE p.data_entrega END ASC,
+        p.data_entrega DESC,
+        p.id DESC
     """,
             countQuery = """
     SELECT COUNT(*)
