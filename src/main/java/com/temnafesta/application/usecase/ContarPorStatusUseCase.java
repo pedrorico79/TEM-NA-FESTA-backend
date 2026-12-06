@@ -2,8 +2,9 @@ package com.temnafesta.application.usecase;
 
 import com.temnafesta.domain.ports.out.repository.PedidoRepositoryPort;
 import com.temnafesta.domain.vo.StatusProducaoEnum;
+import org.springframework.cache.annotation.Cacheable;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class ContarPorStatusUseCase {
@@ -14,17 +15,24 @@ public class ContarPorStatusUseCase {
         this.pedidoRepository = pedidoRepository;
     }
 
-    public Map<StatusProducaoEnum, Long> executar() {
-        Map<StatusProducaoEnum, Long> contagem = new EnumMap<>(StatusProducaoEnum.class);
+    @Cacheable(cacheNames = "pedidos-resumo", key = "'geral'")
+    public Map<String, Long> executar() {
+        Map<String, Long> resumo = new LinkedHashMap<>();
+
+        //temporario
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+        //
 
         for (StatusProducaoEnum status : StatusProducaoEnum.values()) {
-            contagem.put(status, pedidoRepository.contarPorStatus(status));
+            resumo.put(status.name(), pedidoRepository.contarPorStatus(status));
         }
 
-        return contagem;
-    }
-
-    public long contarPagamentosPendentes() {
-        return pedidoRepository.contarPedidosComPagamentoPendente();
+        resumo.put("PAGAMENTOS_PENDENTES", pedidoRepository.contarPedidosComPagamentoPendente());
+        return resumo;
     }
 }

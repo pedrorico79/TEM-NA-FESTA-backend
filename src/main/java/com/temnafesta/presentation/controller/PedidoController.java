@@ -12,6 +12,7 @@ import com.temnafesta.domain.vo.StatusProducaoEnum;
 import com.temnafesta.infrastructure.security.user.UsuarioAutenticado;
 import com.temnafesta.presentation.dto.*;
 import com.temnafesta.presentation.mapper.PedidoPresentationMapper;
+import com.temnafesta.presentation.service.PedidoKpiCacheService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -25,7 +26,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
@@ -46,6 +46,7 @@ public class PedidoController {
     private final ListarHistoricoStatusPedidoUseCase listarHistoricoStatusPedidoUseCase;
     private final ListaPedidosPorSemanaUseCase listaPedidosPorSemanaUseCase;
     private final PedidoPresentationMapper mapper;
+    private final PedidoKpiCacheService pedidoKpiCacheService;
 
 
     @PostMapping
@@ -119,10 +120,7 @@ public class PedidoController {
 
     @GetMapping("/count-by-status")
     public ResponseEntity<Map<String, Long>> contarPorStatus() {
-        Map<String, Long> contagens = new LinkedHashMap<>();
-        contarPorStatusUseCase.executar().forEach((status, quantidade) -> contagens.put(status.name(), quantidade));
-        contagens.put("PAGAMENTOS_PENDENTES", contarPorStatusUseCase.contarPagamentosPendentes());
-        return ResponseEntity.ok(contagens);
+        return ResponseEntity.ok(contarPorStatusUseCase.executar());
     }
 
     @GetMapping("/proximas-retiradas")
@@ -148,6 +146,19 @@ public class PedidoController {
             @RequestParam(defaultValue = "false") boolean ativos,
             @RequestParam(defaultValue = "false") boolean atrasados,
             Pageable pageable) {
+
+        boolean consultaKpi = (busca == null || busca.isBlank()) && evento == null && !ativos
+                && pageable.isPaged() && pageable.getPageNumber() == 0 && pageable.getPageSize() == 1
+                && pageable.getSort().isUnsorted();
+        boolean semStatus = status == null || status.isEmpty();
+
+        if (consultaKpi && atrasados && !pagamentoPendente && semStatus) {
+            return ResponseEntity.ok(pedidoKpiCacheService.atrasados().toPage());
+        }
+        if (consultaKpi && !atrasados && pagamentoPendente && !semStatus
+                && status.stream().allMatch(StatusProducaoEnum.ENTREGUE::equals)) {
+            return ResponseEntity.ok(pedidoKpiCacheService.entreguesComPagamentoPendente().toPage());
+        }
 
         Page<Pedido> pedidos = listarPedidosUseCase.executarComFiltros(
                 busca,
