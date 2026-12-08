@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.cache.RedisCacheWriter;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
@@ -65,7 +66,10 @@ public class CacheConfig {
                                 .fromSerializer(serializador)
                 );
 
-        return RedisCacheManager.builder(connectionFactory)
+        RedisCacheWriter writer = RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory);
+        RedisCacheWriter writerComFallback = new RedisCacheWriterComFallback(writer);
+
+        return RedisCacheManager.builder(writerComFallback)
                 .cacheDefaults(configuracao)
                 .transactionAware() // garante que a ação seja concluida apenas se a transação no banco for confirmada
                 .build();
