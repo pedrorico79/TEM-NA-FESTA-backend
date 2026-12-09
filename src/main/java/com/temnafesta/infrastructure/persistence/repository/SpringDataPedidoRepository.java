@@ -66,7 +66,17 @@ public interface SpringDataPedidoRepository
           p.status_producao IN ('AGUARDANDO_SINAL', 'CONFIRMADO', 'EM_PRODUCAO', 'PRONTO_PARA_ENTREGA')
           AND DATE(p.data_entrega) < :dataReferenciaAtraso
       ))
-    ORDER BY p.data_entrega ASC
+    ORDER BY
+        -- Ordenação escolhida na tela (vale para a lista inteira, não só para a página).
+        -- Sem ordenação escolhida, todas estas chaves são NULL e vale o padrão abaixo.
+        CASE WHEN :ordem = 'PEDIDO' AND :crescente THEN p.id END ASC,
+        CASE WHEN :ordem = 'PEDIDO' AND NOT :crescente THEN p.id END DESC,
+        CASE WHEN :ordem = 'CLIENTE' AND :crescente THEN c.nome END ASC,
+        CASE WHEN :ordem = 'CLIENTE' AND NOT :crescente THEN c.nome END DESC,
+        CASE WHEN :ordem = 'EVENTO' AND :crescente THEN COALESCE(e.nome, '') END ASC,
+        CASE WHEN :ordem = 'EVENTO' AND NOT :crescente THEN COALESCE(e.nome, '') END DESC,
+        -- Padrão: ordem de cadastro, o último pedido cadastrado primeiro.
+        p.id DESC
     """,
             countQuery = """
     SELECT COUNT(*)
@@ -108,6 +118,8 @@ public interface SpringDataPedidoRepository
             @Param("ativos") boolean ativos,
             @Param("atrasados") boolean atrasados,
             @Param("dataReferenciaAtraso") LocalDate dataReferenciaAtraso,
+            @Param("ordem") String ordem,
+            @Param("crescente") boolean crescente,
             Pageable pageable
     );
 

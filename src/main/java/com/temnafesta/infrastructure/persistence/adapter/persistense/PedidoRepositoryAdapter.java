@@ -186,6 +186,15 @@ public class PedidoRepositoryAdapter implements PedidoRepositoryPort {
     public Page<Pedido> listarPedidos(String busca, List<StatusProducaoEnum> status, Long eventoId,
                                       boolean pagamentoPendente, boolean ativos, boolean atrasados,
                                       LocalDate dataReferenciaAtraso, Pageable pageable) {
+        return listarPedidos(busca, status, eventoId, pagamentoPendente, ativos, atrasados,
+                dataReferenciaAtraso, null, true, pageable);
+    }
+
+    @Override
+    public Page<Pedido> listarPedidos(String busca, List<StatusProducaoEnum> status, Long eventoId,
+                                      boolean pagamentoPendente, boolean ativos, boolean atrasados,
+                                      LocalDate dataReferenciaAtraso, String ordem, boolean crescente,
+                                      Pageable pageable) {
         String statusCsv = status == null || status.isEmpty()
                 ? null
                 : status.stream().distinct().map(StatusProducaoEnum::name).collect(java.util.stream.Collectors.joining(","));
@@ -197,6 +206,8 @@ public class PedidoRepositoryAdapter implements PedidoRepositoryPort {
                 ativos,
                 atrasados,
                 dataReferenciaAtraso,
+                ordem,
+                crescente,
                 pageable
         )
                 .map(mapper::toDomain);
