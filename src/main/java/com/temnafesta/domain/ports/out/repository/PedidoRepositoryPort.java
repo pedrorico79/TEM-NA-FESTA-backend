@@ -56,7 +56,7 @@ public interface PedidoRepositoryPort {
         StatusProducaoEnum statusUnico = status == null || status.isEmpty() ? null : status.get(0);
         return listarPedidos(busca, statusUnico, eventoId, pagamentoPendente, ativos, pageable);
     }
-    /** ordem: PEDIDO, CLIENTE ou EVENTO (lista inteira); null = prioridade de entrega. */
+    /** ordem: PEDIDO, CLIENTE ou EVENTO (lista inteira); null = último cadastrado primeiro. */
     default Page<Pedido> listarPedidos(String busca, List<StatusProducaoEnum> status, Long eventoId,
                                        boolean pagamentoPendente, boolean ativos, boolean atrasados,
                                        LocalDate dataReferenciaAtraso, String ordem, boolean crescente,

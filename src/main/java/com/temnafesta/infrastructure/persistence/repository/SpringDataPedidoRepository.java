@@ -68,17 +68,14 @@ public interface SpringDataPedidoRepository
       ))
     ORDER BY
         -- Ordenação escolhida na tela (vale para a lista inteira, não só para a página).
-        -- Sem ordenação escolhida, todas estas chaves são NULL e vale a prioridade abaixo.
+        -- Sem ordenação escolhida, todas estas chaves são NULL e vale o padrão abaixo.
         CASE WHEN :ordem = 'PEDIDO' AND :crescente THEN p.id END ASC,
         CASE WHEN :ordem = 'PEDIDO' AND NOT :crescente THEN p.id END DESC,
         CASE WHEN :ordem = 'CLIENTE' AND :crescente THEN c.nome END ASC,
         CASE WHEN :ordem = 'CLIENTE' AND NOT :crescente THEN c.nome END DESC,
         CASE WHEN :ordem = 'EVENTO' AND :crescente THEN COALESCE(e.nome, '') END ASC,
         CASE WHEN :ordem = 'EVENTO' AND NOT :crescente THEN COALESCE(e.nome, '') END DESC,
-        -- Prioridade: pedidos em andamento pela entrega mais próxima, depois os finalizados mais recentes.
-        CASE WHEN p.status_producao IN ('ENTREGUE', 'CANCELADO') THEN 1 ELSE 0 END,
-        CASE WHEN p.status_producao IN ('ENTREGUE', 'CANCELADO') THEN NULL ELSE p.data_entrega END ASC,
-        p.data_entrega DESC,
+        -- Padrão: ordem de cadastro, o último pedido cadastrado primeiro.
         p.id DESC
     """,
             countQuery = """

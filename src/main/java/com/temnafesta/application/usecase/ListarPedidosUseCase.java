@@ -99,7 +99,7 @@ public class ListarPedidosUseCase {
         String buscaNormalizada = normalizarBusca(busca);
         String ordemValida = ordem == null ? null : switch (ordem.trim().toUpperCase()) {
             case "PEDIDO", "CLIENTE", "EVENTO" -> ordem.trim().toUpperCase();
-            default -> null; // prioridade de entrega
+            default -> null; // padrão: último cadastrado primeiro
         };
         List<StatusProducaoEnum> statusNormalizados = status == null || status.isEmpty()
                 ? null
